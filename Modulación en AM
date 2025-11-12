@@ -1,0 +1,78 @@
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.fft import fft, fftfreq
+
+# Parámetros generales
+fs = 10000  # frecuencia de muestreo
+t = np.arange(0, 0.01, 1/fs)  # tiempo
+
+# Señal de mensaje (baja frecuencia)
+fm = 200  # frecuencia del mensaje
+Am = 1    # amplitud del mensaje
+mensaje = Am * np.sin(2 * np.pi * fm * t)
+
+# Señal portadora (alta frecuencia)
+fc = 2000  # frecuencia de la portadora
+Ac = 2     # amplitud de la portadora
+portadora = Ac * np.sin(2 * np.pi * fc * t)
+
+# Señal modulada en amplitud (AM)
+modulada = (1 + mensaje) * portadora
+
+# Graficar señales
+plt.figure(figsize=(12,10))
+
+plt.subplot(3,1,1)
+plt.plot(t, mensaje, color='blue')
+plt.title("Señal de Mensaje (baja frecuencia)")
+plt.xlabel("Tiempo [s]")
+plt.ylabel("Amplitud")
+
+plt.subplot(3,1,2)
+plt.plot(t, portadora, color='green')
+plt.title("Señal Portadora (alta frecuencia)")
+plt.xlabel("Tiempo [s]")
+plt.ylabel("Amplitud")
+
+plt.subplot(3,1,3)
+plt.plot(t, modulada, color='red')
+plt.title("Señal Modulada en Amplitud (AM)")
+plt.xlabel("Tiempo [s]")
+plt.ylabel("Amplitud")
+
+plt.tight_layout()
+plt.show()
+
+# Transformada de Fourier (análisis en frecuencia)
+n = len(modulada)
+frecuencias = fftfreq(n, 1/fs)
+fft_modulada = np.abs(fft(modulada)) / n
+
+plt.figure(figsize=(10,5))
+plt.plot(frecuencias[:n//2], fft_modulada[:n//2])
+plt.title("Espectro de Frecuencia de la Señal AM")
+plt.xlabel("Frecuencia [Hz]")
+plt.ylabel("Magnitud")
+plt.grid()
+plt.show()
+
+# Introducir ruido (ruido blanco gaussiano)
+ruido = np.random.normal(0, 0.5, len(modulada))
+modulada_con_ruido = modulada + ruido
+
+plt.figure(figsize=(10,5))
+plt.plot(t, modulada_con_ruido, color='orange')
+plt.title("Señal AM con Ruido")
+plt.xlabel("Tiempo [s]")
+plt.ylabel("Amplitud")
+plt.show()
+
+# Simular atenuación
+atenuada = 0.5 * modulada
+
+plt.figure(figsize=(10,5))
+plt.plot(t, atenuada, color='purple')
+plt.title("Señal AM Atenuada")
+plt.xlabel("Tiempo [s]")
+plt.ylabel("Amplitud")
+plt.show()
